@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Emoji Battle Arena</title>
+  <meta name="description" content="Emoji Battle Arena — a colorful, professional HTML/CSS/JS arena battle game with emojis." />
+  <style>
+    :root{
+      --bg1: #0f2027; /* deep */
+      --bg2: #203a43; /* teal */
+      --accent1: #ffb86b; /* warm */
+      --accent2: #7afcff; /* cool */
+      --glass: rgba(255,255,255,0.06);
+      --card: rgba(255,255,255,0.04);
+      --success: #4ef08a;
+      --danger: #ff6b6b;
+      --font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background: radial-gradient(800px 400px at 10% 10%, rgba(122,252,255,0.06), transparent),
+                  linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:#e9f0f2;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+    }
+
+    .container{
+      width:100%;
+      max-width:1100px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:20px;
+      padding:18px;
+      box-shadow: 0 10px 30px rgba(2,8,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:18px;
+    }
+
+    /* Left panel: settings & characters */
+    .panel{
+      background:var(--card);
+      border-radius:14px;
+      padding:12px;
+      min-height:460px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    h1{font-size:20px;margin:0 0 4px 0}
+    p.lead{margin:0;color:rgba(233,240,242,0.7);font-size:13px}
+
+    .character-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .char{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease;border:1px solid rgba(255,255,255,0.03);
+    }
+    .char:hover{transform:translateY(-6px);box-shadow:0 8px 20px rgba(0,0,0,0.45)}
+    .char.selected{outline:3px solid rgba(122,248,255,0.12);box-shadow:0 12px 30px rgba(122,248,255,0.06);transform:translateY(-6px)}
+    .char .emoji{font-size:36px;margin-bottom:6px}
+    .char .label{font-size:12px;color:rgba(233,240,242,0.8)}
+
+    .controls{display:flex;gap:8px;align-items:center}
+    .btn{background:linear-gradient(180deg,var(--accent1),#ff9b3d);border:none;padding:10px 12px;border-radius:10px;color:#082125;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(255,184,107,0.12);} 
+    .btn.secondary{background:linear-gradient(180deg,#4fb6ff,#7afcff);color:#05202b}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit}
+
+    /* Right panel: arena */
+    .arena{
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.04));
+      border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:460px;position:relative;overflow:hidden
+    }
+
+    .hud{display:flex;justify-content:space-between;align-items:center}
+    .stat{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+    .stat .name{font-size:13px}
+    .bar-wrap{width:260px;background:rgba(255,255,255,0.04);height:14px;border-radius:10px;overflow:hidden}
+    .bar{height:100%;border-radius:10px;transition:width .35s ease}
+
+    .arena-stage{flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border-radius:10px;border:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;position:relative;padding:20px}
+
+    .fighter{
+      width:170px;height:170px;border-radius:16px;background:var(--glass);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(2,8,23,0.6);position:relative
+    }
+    .fighter .emoji{font-size:64px}
+    .fighter .title{font-size:14px}
+
+    .vs{position:absolute;left:50%;transform:translateX(-50%);top:calc(50% - 40px);font-weight:900;background:linear-gradient(90deg,var(--accent2),var(--accent1));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:48px;opacity:.12}
+
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .action-btn{padding:10px 12px;border-radius:10px;border:none;background:linear-gradient(180deg,#fff2 0%, #fff0 100%);cursor:pointer;color:inherit;font-weight:700}
+    .cooldown{opacity:0.6;font-size:12px}
+
+    .log{height:84px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:10px;padding:8px;overflow:auto;font-size:13px}
+
+    .center-stage{display:flex;gap:24px;align-items:center}
+    .player-col{display:flex;flex-direction:column;gap:12px;align-items:center}
+    .player-meta{display:flex;gap:8px;align-items:center}
+
+    footer{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:rgba(233,240,242,0.6)}
+
+    /* Status effects */
+    .spark{position:absolute;width:18px;height:18px;border-radius:50%;pointer-events:none;animation:pop .8s linear forwards}
+    @keyframes pop{0%{transform:scale(0);opacity:1}100%{transform:scale(3);opacity:0}}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .container{grid-template-columns:1fr;}
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="panel">
+      <div>
+        <h1>Emoji Battle Arena</h1>
+        <p class="lead">Pick your fighter, set difficulty, and brawl in a quick, colorful duel. Keyboard: A = Attack, S = Special, D = Heal</p>
+      </div>
+
+      <div>
+        <h3 style="margin:8px 0 6px 0">Choose Fighter</h3>
+        <div class="character-grid" id="charGrid">
+          <!-- JS fills this -->
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div style="display:flex;gap:8px;align-items:center">
+          <label style="font-size:13px;margin-right:6px">Difficulty</label>
+          <select id="difficulty" class="ghost" style="padding:8px;border-radius:10px;background:transparent;color:inherit;border:1px solid rgba(255,255,255,0.04)">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="controls">
+          <button class="btn" id="startBtn">Start Battle</button>
+          <button class="btn secondary" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div style="margin-top:6px;display:flex;flex-direction:column;gap:8px">
+        <h3 style="margin:0">Tips</h3>
+        <ul style="margin:0;padding-left:18px;color:rgba(233,240,242,0.75)">
+          <li>Special moves have cooldowns but deal heavy damage.</li>
+          <li>Heal restores a moderate amount — time it well.</li>
+          <li>Defend halves incoming damage for one turn.</li>
+        </ul>
+      </div>
+
+      <div style="margin-top:auto">
+        <div style="font-size:12px;color:rgba(233,240,242,0.6)">Made with ❤️ for a pro look. Save this file as <code>emoji-battle-arena.html</code> and open in your browser.</div>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="hud">
+        <div class="stat">
+          <div class="name" id="p1Name">Player</div>
+          <div class="bar-wrap"><div id="p1Bar" class="bar" style="width:100%;background:linear-gradient(90deg,var(--success),#2bd48f)"></div></div>
+        </div>
+
+        <div style="text-align:center">
+          <div style="font-size:13px">Round <span id="roundNum">0</span></div>
+          <div style="font-size:12px;color:rgba(233,240,242,0.6)">Emoji Battle Arena</div>
+        </div>
+
+        <div class="stat" style="align-items:flex-end">
+          <div class="name" id="p2Name">CPU</div>
+          <div class="bar-wrap" style="justify-self:end"><div id="p2Bar" class="bar" style="width:100%;background:linear-gradient(90deg,var(--danger),#ff9180)"></div></div>
+        </div>
+      </div>
+
+      <div class="arena-stage">
+        <div class="vs">VS</div>
+        <div class="center-stage">
+          <div class="player-col">
+            <div class="fighter" id="player1">
+              <div class="emoji" id="p1Emoji">🛡️</div>
+              <div class="title" id="p1Title">Player</div>
+            </div>
+            <div class="player-meta">
+              <div id="p1HPText">HP: 100 / 100</div>
+            </div>
+          </div>
+
+          <div style="width:12px"></div>
+
+          <div class="player-col">
+            <div class="fighter" id="player2">
+              <div class="emoji" id="p2Emoji">💀</div>
+              <div class="title" id="p2Title">CPU</div>
+            </div>
+            <div class="player-meta">
+              <div id="p2HPText">HP: 100 / 100</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <div class="actions" id="playerActions">
+            <button class="action-btn" data-action="attack">Attack (A)</button>
+            <button class="action-btn" data-action="special">Special (S) <span class="cooldown" id="specialCd">0</span></button>
+            <button class="action-btn" data-action="heal">Heal (D) <span class="cooldown" id="healCd">0</span></button>
+            <button class="action-btn" data-action="defend">Defend</button>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="font-size:13px;color:rgba(233,240,242,0.7)">AI Difficulty:</div>
+            <div id="aiMode">Normal</div>
+          </div>
+        </div>
+
+        <div class="log" id="log"></div>
+      </div>
+
+      <footer>
+        <div>High Score: <span id="highScore">0</span></div>
+        <div>Keyboard: A Attack · S Special · D Heal</div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Emoji Battle Arena — main JS
+    // -----------------------------
+
+    const CHARACTERS = [
+      {id:'shield', emoji:'🛡️', name:'Guardian', desc:'Tough defender. Higher HP.' , hp:120, atk:10, special:{name:'Shield Bash', dmg:22, cd:4}},
+      {id:'ninja', emoji:'🗡️', name:'Ninja', desc:'Quick and lethal.' , hp:90, atk:14, special:{name:'Shadow Strike', dmg:28, cd:4}},
+      {id:'wizard', emoji:'🔮', name:'Wizard', desc:'Heavy specials.' , hp:85, atk:12, special:{name:'Arcane Burst', dmg:34, cd:5}},
+      {id:'robot', emoji:'🤖', name:'Bot', desc:'Balanced.' , hp:100, atk:11, special:{name:'Overclock', dmg:26, cd:4}},
+      {id:'skull', emoji:'💀', name:'Reaper', desc:'High risk, high reward.' , hp:80, atk:16, special:{name:'Soul Slash', dmg:36, cd:6}},
+      {id:'cat', emoji:'😼', name:'Trickster', desc:'Chance to dodge.' , hp:95, atk:12, special:{name:'Mischief', dmg:20, cd:3}},
+      {id:'fire', emoji:'🔥', name:'Pyro', desc:'Burns enemy.' , hp:92, atk:13, special:{name:'Flame Surge', dmg:30, cd:5}}
+    ];
+
+    // Game state
+    let player, enemy, round = 0; let running=false; let highScore = Number(localStorage.getItem('eba_high')||0);
+    document.getElementById('highScore').innerText = highScore;
+
+    // Build character grid
+    const charGrid = document.getElementById('charGrid');
+    CHARACTERS.forEach((c,i)=>{
+      const el = document.createElement('div'); el.className='char'; el.dataset.index=i;
+      el.innerHTML = `<div class="emoji">${c.emoji}</div><div class="label">${c.name}</div>`;
+      if(i===0) el.classList.add('selected');
+      el.addEventListener('click', ()=>{document.querySelectorAll('.char').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');});
+      charGrid.appendChild(el);
+    });
+
+    // DOM refs
+    const p1Emoji = document.getElementById('p1Emoji');
+    const p2Emoji = document.getElementById('p2Emoji');
+    const p1Name = document.getElementById('p1Name');
+    const p2Name = document.getElementById('p2Name');
+    const p1Title = document.getElementById('p1Title');
+    const p2Title = document.getElementById('p2Title');
+    const p1Bar = document.getElementById('p1Bar');
+    const p2Bar = document.getElementById('p2Bar');
+    const p1HPText = document.getElementById('p1HPText');
+    const p2HPText = document.getElementById('p2HPText');
+    const logEl = document.getElementById('log');
+    const roundNum = document.getElementById('roundNum');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const difficultySel = document.getElementById('difficulty');
+    const aiMode = document.getElementById('aiMode');
+
+    // Buttons
+    const actionBtns = document.querySelectorAll('.action-btn');
+    const specialCdEl = document.getElementById('specialCd');
+    const healCdEl = document.getElementById('healCd');
+
+    // Utility
+    function log(msg){
+      const time = new Date().toLocaleTimeString();
+      logEl.innerHTML = `<div style="margin-bottom:6px">[${time}] ${msg}</div>` + logEl.innerHTML;
+    }
+
+    function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+    function createFighter(template){
+      return {
+        id:template.id,
+        emoji:template.emoji,
+        name:template.name,
+        maxHp:template.hp,
+        hp:template.hp,
+        atk:template.atk,
+        special:Object.assign({}, template.special),
+        specialCd:0,
+        healCd:0,
+        defend:false,
+      }
+    }
+
+    function updateUI(){
+      p1Emoji.innerText = player.emoji; p2Emoji.innerText = enemy.emoji;
+      p1Name.innerText = player.name; p2Name.innerText = enemy.name;
+      p1Title.innerText = player.name; p2Title.innerText = enemy.name;
+      p1HPText.innerText = `HP: ${player.hp} / ${player.maxHp}`;
+      p2HPText.innerText = `HP: ${enemy.hp} / ${enemy.maxHp}`;
+      p1Bar.style.width = (player.hp/player.maxHp*100) + '%';
+      p2Bar.style.width = (enemy.hp/enemy.maxHp*100) + '%';
+      specialCdEl.innerText = player.specialCd>0 ? player.specialCd+'s' : 'Ready';
+      healCdEl.innerText = player.healCd>0 ? player.healCd+'s' : 'Ready';
+      roundNum.innerText = round;
+      aiMode.innerText = difficultySel.value.charAt(0).toUpperCase()+difficultySel.value.slice(1);
+      document.getElementById('p1Bar').style.background = `linear-gradient(90deg, ${player.hp/player.maxHp>0.5 ? 'var(--success)' : '#ffd166'}, ${player.hp/player.maxHp>0.5 ? '#2bd48f' : '#ffb86b'})`;
+      document.getElementById('p2Bar').style.background = `linear-gradient(90deg, ${enemy.hp/enemy.maxHp>0.5 ? '#ff7b7b' : '#ffb86b'}, ${enemy.hp/enemy.maxHp>0.5 ? '#ff9180' : '#ffb86b'})`;
+    }
+
+    // Small visual effect
+    function sparkAt(x,y,color){
+      const s = document.createElement('div'); s.className='spark'; s.style.left=(x-9)+'px'; s.style.top=(y-9)+'px'; s.style.background=color||'white';
+      document.querySelector('.arena-stage').appendChild(s);
+      setTimeout(()=>s.remove(),900);
+    }
+
+    // Attack resolution
+    function doAttack(attacker,defender, dmg){
+      const actual = defender.defend ? Math.ceil(dmg/2) : dmg;
+      defender.hp = clamp(defender.hp - actual, 0, defender.maxHp);
+      defender.defend = false;
+      return actual;
+    }
+
+    // Player action handlers
+    function playerAction(action){
+      if(!running) return;
+      let result = '';
+      if(action==='attack'){
+        const dmg = player.atk + Math.floor(Math.random()*6) - 2;
+        const actual = doAttack(player, enemy, dmg);
+        result = `${player.name} attacks ${enemy.name} for ${actual} dmg.`;
+        screenPulse('enemy', actual);
+      } else if(action==='special'){
+        if(player.specialCd>0){ log('Special on cooldown'); return; }
+        const dmg = player.special.dmg + Math.floor(Math.random()*8);
+        player.specialCd = player.special.cd;
+        const actual = doAttack(player, enemy, dmg);
+        result = `${player.name} uses ${player.special.name} and deals ${actual} dmg!`;
+        screenPulse('enemy', actual);
+      } else if(action==='heal'){
+        if(player.healCd>0){ log('Heal on cooldown'); return; }
+        const heal = Math.floor(player.maxHp*0.22) + Math.floor(Math.random()*8);
+        player.hp = clamp(player.hp + heal, 0, player.maxHp);
+        player.healCd = 5;
+        result = `${player.name} heals for ${heal} HP.`;
+        screenPulse('player', -heal);
+      } else if(action==='defend'){
+        player.defend = true; result = `${player.name} defends (next hit half dmg).`;
+      }
+
+      log(result);
+      updateUI();
+
+      // Check win
+      if(checkWin()) return;
+
+      // Enemy turn after short delay
+      setTimeout(()=>enemyTurn(), 700);
+    }
+
+    // Enemy AI
+    function enemyTurn(){
+      if(!running) return;
+      let ai = difficultySel.value;
+      // Simple behavior: prefer special if ready and player low, else attack, sometimes heal
+      let choice;
+      if(enemy.specialCd===0 && Math.random() < (ai==='hard'?0.7:0.45) ) choice='special';
+      else if(enemy.hp/enemy.maxHp < 0.35 && enemy.healCd===0 && Math.random() < (ai==='hard'?0.7:0.5)) choice='heal';
+      else if(Math.random() < 0.18) choice='defend';
+      else choice='attack';
+
+      let result='';
+      if(choice==='attack'){
+        const dmg = enemy.atk + Math.floor(Math.random()*6)-2;
+        const actual = doAttack(enemy, player, dmg);
+        result = `${enemy.name} attacks ${player.name} for ${actual} dmg.`;
+        screenPulse('player', actual);
+      } else if(choice==='special'){
+        const dmg = enemy.special.dmg + Math.floor(Math.random()*8);
+        enemy.specialCd = enemy.special.cd;
+        const actual = doAttack(enemy, player, dmg);
+        result = `${enemy.name} uses ${enemy.special.name} and deals ${actual} dmg!`;
+        screenPulse('player', actual);
+      } else if(choice==='heal'){
+        const heal = Math.floor(enemy.maxHp*0.18) + Math.floor(Math.random()*8);
+        enemy.hp = clamp(enemy.hp + heal, 0, enemy.maxHp);
+        enemy.healCd = 6;
+        result = `${enemy.name} heals for ${heal} HP.`;
+        screenPulse('enemy', -heal);
+      } else if(choice==='defend'){
+        enemy.defend = true; result = `${enemy.name} braces for impact (defend).`;
+      }
+
+      log(result);
+      updateUI();
+      checkWin();
+    }
+
+    function checkWin(){
+      if(enemy.hp<=0){
+        running=false; round++;
+        log(`${player.name} wins the round!`);
+        if(round>highScore){ highScore=round; localStorage.setItem('eba_high',round); document.getElementById('highScore').innerText=highScore; }
+        startBtn.innerText = 'Start Next Round';
+        return true;
+      }
+      if(player.hp<=0){
+        running=false; log(`${enemy.name} wins. Try again!`);
+        startBtn.innerText = 'Try Again';
+        return true;
+      }
+      return false;
+    }
+
+    // Small pulse animation by creating sparks around target
+    function screenPulse(target, magnitude){
+      const stage = document.querySelector('.arena-stage');
+      const rect = stage.getBoundingClientRect();
+      const x = target==='player' ? rect.left + rect.width*0.25 : rect.left + rect.width*0.75;
+      const y = rect.top + rect.height*0.5;
+      for(let i=0;i<4;i++) setTimeout(()=>sparkAt(x + (Math.random()-0.5)*60 - rect.left, y + (Math.random()-0.5)*60 - rect.top, magnitude>0? 'rgba(255,110,110,0.85)':'rgba(120,255,180,0.9)'), i*60);
+    }
+
+    // Cooldowns tick every second
+    setInterval(()=>{
+      if(!running) return;
+      [player, enemy].forEach(f=>{
+        if(!f) return;
+        if(f.specialCd>0) f.specialCd = Math.max(0, f.specialCd-1);
+        if(f.healCd>0) f.healCd = Math.max(0, f.healCd-1);
+      });
+      
