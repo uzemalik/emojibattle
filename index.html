@@ -2,136 +2,80 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <title>Emoji Battle Arena</title>
-  <meta name="description" content="Emoji Battle Arena — a colorful, professional HTML/CSS/JS arena battle game with emojis." />
   <style>
     :root{
-      --bg1: #0f2027; /* deep */
-      --bg2: #203a43; /* teal */
-      --accent1: #ffb86b; /* warm */
-      --accent2: #7afcff; /* cool */
-      --glass: rgba(255,255,255,0.06);
-      --card: rgba(255,255,255,0.04);
-      --success: #4ef08a;
-      --danger: #ff6b6b;
-      --font: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --bg1:#0f2027;--bg2:#203a43;--accent1:#ffb86b;--accent2:#7afcff;--success:#4ef08a;--danger:#ff6b6b;
     }
-
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;
-      font-family:var(--font);
-      background: radial-gradient(800px 400px at 10% 10%, rgba(122,252,255,0.06), transparent),
-                  linear-gradient(135deg,var(--bg1),var(--bg2));
-      color:#e9f0f2;
-      -webkit-font-smoothing:antialiased;
-      -moz-osx-font-smoothing:grayscale;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:28px;
-    }
-
-    .container{
-      width:100%;
-      max-width:1100px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-      border-radius:20px;
-      padding:18px;
-      box-shadow: 0 10px 30px rgba(2,8,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
-      display:grid;
-      grid-template-columns: 360px 1fr;
-      gap:18px;
-    }
-
-    /* Left panel: settings & characters */
-    .panel{
-      background:var(--card);
-      border-radius:14px;
-      padding:12px;
-      min-height:460px;
-      display:flex;
-      flex-direction:column;
-      gap:12px;
-    }
-
-    h1{font-size:20px;margin:0 0 4px 0}
-    p.lead{margin:0;color:rgba(233,240,242,0.7);font-size:13px}
-
-    .character-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .char{
-      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-      border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s ease, box-shadow .12s ease;border:1px solid rgba(255,255,255,0.03);
-    }
-    .char:hover{transform:translateY(-6px);box-shadow:0 8px 20px rgba(0,0,0,0.45)}
-    .char.selected{outline:3px solid rgba(122,248,255,0.12);box-shadow:0 12px 30px rgba(122,248,255,0.06);transform:translateY(-6px)}
-    .char .emoji{font-size:36px;margin-bottom:6px}
-    .char .label{font-size:12px;color:rgba(233,240,242,0.8)}
-
-    .controls{display:flex;gap:8px;align-items:center}
-    .btn{background:linear-gradient(180deg,var(--accent1),#ff9b3d);border:none;padding:10px 12px;border-radius:10px;color:#082125;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(255,184,107,0.12);} 
-    .btn.secondary{background:linear-gradient(180deg,#4fb6ff,#7afcff);color:#05202b}
-    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:inherit}
-
-    /* Right panel: arena */
-    .arena{
-      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.04));
-      border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:460px;position:relative;overflow:hidden
-    }
-
-    .hud{display:flex;justify-content:space-between;align-items:center}
-    .stat{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-    .stat .name{font-size:13px}
-    .bar-wrap{width:260px;background:rgba(255,255,255,0.04);height:14px;border-radius:10px;overflow:hidden}
-    .bar{height:100%;border-radius:10px;transition:width .35s ease}
-
-    .arena-stage{flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));border-radius:10px;border:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;position:relative;padding:20px}
-
-    .fighter{
-      width:170px;height:170px;border-radius:16px;background:var(--glass);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(2,8,23,0.6);position:relative
-    }
-    .fighter .emoji{font-size:64px}
-    .fighter .title{font-size:14px}
-
-    .vs{position:absolute;left:50%;transform:translateX(-50%);top:calc(50% - 40px);font-weight:900;background:linear-gradient(90deg,var(--accent2),var(--accent1));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:48px;opacity:.12}
-
-    .actions{display:flex;gap:8px;flex-wrap:wrap}
-    .action-btn{padding:10px 12px;border-radius:10px;border:none;background:linear-gradient(180deg,#fff2 0%, #fff0 100%);cursor:pointer;color:inherit;font-weight:700}
-    .cooldown{opacity:0.6;font-size:12px}
-
-    .log{height:84px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:10px;padding:8px;overflow:auto;font-size:13px}
-
-    .center-stage{display:flex;gap:24px;align-items:center}
-    .player-col{display:flex;flex-direction:column;gap:12px;align-items:center}
-    .player-meta{display:flex;gap:8px;align-items:center}
-
-    footer{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:rgba(233,240,242,0.6)}
-
-    /* Status effects */
-    .spark{position:absolute;width:18px;height:18px;border-radius:50%;pointer-events:none;animation:pop .8s linear forwards}
-    @keyframes pop{0%{transform:scale(0);opacity:1}100%{transform:scale(3);opacity:0}}
-
-    /* Responsive */
-    @media (max-width:980px){
-      .container{grid-template-columns:1fr;}
-    }
-
+    *{box-sizing:border-box}body,html{margin:0;padding:0;height:100%;font-family:sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:#fff;display:flex;align-items:center;justify-content:center}
+    .container{width:100%;max-width:1000px;padding:10px;display:flex;flex-direction:column;gap:10px}
+    .panel,.arena{background:rgba(255,255,255,0.05);padding:10px;border-radius:10px}
+    .character-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+    .char{padding:8px;border-radius:8px;text-align:center;background:rgba(255,255,255,0.1);cursor:pointer}
+    .char.selected{border:2px solid var(--accent2)}
+    .emoji{font-size:28px}
+    .arena-stage{display:flex;justify-content:space-around;align-items:center;height:200px;position:relative}
+    .fighter{width:100px;height:100px;background:rgba(255,255,255,0.1);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .fighter .emoji{font-size:40px}
+    .bar-wrap{background:#333;height:12px;border-radius:6px;width:100px}
+    .bar{height:100%;border-radius:6px;transition:width .3s}
+    .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    .action-btn{flex:1 1 45%;padding:8px;border:none;border-radius:6px;background:var(--accent1);color:#000;cursor:pointer;font-weight:bold}
+    .log{max-height:100px;overflow:auto;background:rgba(0,0,0,0.3);padding:6px;border-radius:6px;font-size:12px}
+    @media(max-width:600px){.arena-stage{flex-direction:column;height:auto;gap:12px}.bar-wrap{width:80px}.fighter{width:80px;height:80px}.fighter .emoji{font-size:30px}}
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="panel">
-      <div>
-        <h1>Emoji Battle Arena</h1>
-        <p class="lead">Pick your fighter, set difficulty, and brawl in a quick, colorful duel. Keyboard: A = Attack, S = Special, D = Heal</p>
-      </div>
+<div class="container">
+  <div class="panel">
+    <h2>Choose Fighter</h2>
+    <div class="character-grid" id="charGrid"></div>
+    <button id="startBtn">Start Battle</button>
+  </div>
 
-      <div>
-        <h3 style="margin:8px 0 6px 0">Choose Fighter</h3>
-        <div class="character-grid" id="charGrid">
-          <!-- JS fills this -->
+  <div class="arena">
+    <div class="arena-stage">
+      <div class="fighter" id="player1"><div class="emoji" id="p1Emoji">🙂</div><div id="p1BarWrap" class="bar-wrap"><div id="p1Bar" class="bar" style="background:var(--success);width:100%"></div></div></div>
+      <div>VS</div>
+      <div class="fighter" id="player2"><div class="emoji" id="p2Emoji">💀</div><div id="p2BarWrap" class="bar-wrap"><div id="p2Bar" class="bar" style="background:var(--danger);width:100%"></div></div></div>
+    </div>
+    <div class="actions" id="playerActions">
+      <button class="action-btn" data-action="attack">Attack</button>
+      <button class="action-btn" data-action="special">Special</button>
+      <button class="action-btn" data-action="heal">Heal</button>
+      <button class="action-btn" data-action="defend">Defend</button>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<script>
+// Simple sound effects
+const sounds={
+  attack:new Audio('https://actions.google.com/sounds/v1/fights/punch_face_punch.ogg'),
+  heal:new Audio('https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg'),
+  victory:new Audio('https://actions.google.com/sounds/v1/ambiences/celebration.ogg'),
+  defeat:new Audio('https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg')
+};
+
+const CHARACTERS=[{id:'shield',emoji:'🛡️',name:'Guardian',hp:120,atk:10,special:{name:'Shield Bash',dmg:22,cd:4}},{id:'ninja',emoji:'🗡️',name:'Ninja',hp:90,atk:14,special:{name:'Shadow Strike',dmg:28,cd:4}},{id:'wizard',emoji:'🔮',name:'Wizard',hp:85,atk:12,special:{name:'Arcane Burst',dmg:34,cd:5}}];
+let player,enemy,running=false;
+const logEl=document.getElementById('log');
+function log(msg){logEl.innerHTML+="<div>"+msg+"</div>";logEl.scrollTop=logEl.scrollHeight;}
+function createFighter(t){return{id:t.id,emoji:t.emoji,name:t.name,maxHp:t.hp,hp:t.hp,atk:t.atk,special:t.special,specialCd:0,healCd:0,defend:false}};
+function updateUI(){document.getElementById('p1Emoji').innerText=player.emoji;document.getElementById('p2Emoji').innerText=enemy.emoji;document.getElementById('p1Bar').style.width=(player.hp/player.maxHp*100)+"%";document.getElementById('p2Bar').style.width=(enemy.hp/enemy.maxHp*100)+"%";}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function doAttack(a,d,dmg){const actual=d.defend?Math.ceil(dmg/2):dmg;d.hp=clamp(d.hp-actual,0,d.maxHp);d.defend=false;return actual;}
+function playerAction(action){if(!running)return;let res='';if(action==='attack'){const dmg=player.atk+Math.floor(Math.random()*6);const act=doAttack(player,enemy,dmg);res=`${player.name} hits ${enemy.name} for ${act}`;sounds.attack.play();}else if(action==='special'){if(player.specialCd>0){log('Special cooling');return;}const dmg=player.special.dmg;player.specialCd=player.special.cd;const act=doAttack(player,enemy,dmg);res=`${player.name} uses ${player.special.name} for ${act}`;sounds.attack.play();}else if(action==='heal'){if(player.healCd>0){log('Heal cooling');return;}const heal=20;player.hp=clamp(player.hp+heal,0,player.maxHp);player.healCd=5;res=`${player.name} heals ${heal}`;sounds.heal.play();}else if(action==='defend'){player.defend=true;res=`${player.name} defends.`;}log(res);updateUI();if(checkWin())return;setTimeout(enemyTurn,600);} 
+function enemyTurn(){if(!running)return;let choice=Math.random()<0.2?'defend':'attack';let res='';if(choice==='attack'){const dmg=enemy.atk+Math.floor(Math.random()*6);const act=doAttack(enemy,player,dmg);res=`${enemy.name} attacks ${player.name} for ${act}`;sounds.attack.play();}else{enemy.defend=true;res=`${enemy.name} defends.`;}log(res);updateUI();checkWin();}
+function checkWin(){if(enemy.hp<=0){running=false;log('You win!');sounds.victory.play();return true;}if(player.hp<=0){running=false;log('You lost!');sounds.defeat.play();return true;}return false;}
+// UI Setup
+const charGrid=document.getElementById('charGrid');CHARACTERS.forEach((c,i)=>{let el=document.createElement('div');el.className='char'+(i==0?' selected':'');el.dataset.index=i;el.innerHTML='<div class="emoji">'+c.emoji+'</div><div>'+c.name+'</div>';el.onclick=()=>{document.querySelectorAll('.char').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');};charGrid.appendChild(el);});
+document.getElementById('startBtn').onclick=()=>{const idx=Number(document.querySelector('.char.selected').dataset.index);player=createFighter(CHARACTERS[idx]);enemy=createFighter(CHARACTERS[(idx+1)%CHARACTERS.length]);running=true;log('Battle started');updateUI();};
+document.getElementById('playerActions').onclick=(e)=>{if(e.target.dataset.action)playerAction(e.target.dataset.action);};
+</script>
+</body>
+</html>
         </div>
       </div>
 
